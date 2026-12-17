@@ -146,7 +146,7 @@ pub struct NavigationState {
     /// `App::apply_render_outcome` (see `ui::RenderOutcome`). Input handlers run
     /// after `draw`, so these always describe the frame on screen.
     pub content_columns: usize,
-    /// Screen-row scroll offset for the card grid.
+    /// Viewport offset in screen rows for cards or item rows for tables.
     pub content_scroll: usize,
     /// Item range drawn last frame, used to prefetch covers.
     pub content_visible: Range<usize>,

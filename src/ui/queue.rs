@@ -43,6 +43,7 @@ pub(super) struct QueueLayout {
     pub offset: usize,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn draw_queue_table(
     f: &mut Frame,
     playback: &PlaybackEngine,
@@ -50,6 +51,7 @@ pub(super) fn draw_queue_table(
     bs: &BlockStyle<'_>,
     title_template: &str,
     tab_scroll: u16,
+    current_offset: usize,
     area: Rect,
 ) -> QueueLayout {
     let mut tab_scroll = tab_scroll;
@@ -145,7 +147,7 @@ pub(super) fn draw_queue_table(
     let queue_len = playback.queue_len();
     let visible = body.height.saturating_sub(1) as usize;
     let sel = selected.min(queue_len.saturating_sub(1));
-    let offset = calc_scroll_offset(sel, visible, queue_len);
+    let offset = calc_scroll_offset(sel, visible, queue_len, current_offset);
 
     let header = table::header_row(["#", "TITLE", "ARTIST", "DURATION"].map(Line::from), colors);
 
