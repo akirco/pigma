@@ -212,7 +212,7 @@ pub(super) fn render_content(
             // Only materialize the visible window of rows (header takes one row)
             // instead of rebuilding the whole list every frame.
             let visible = area.height.saturating_sub(1).max(1) as usize;
-            let offset = calc_scroll_offset(sel, visible, total);
+            let offset = calc_scroll_offset(sel, visible, total, current_scroll);
             let end = (offset + visible).min(total);
             let rows = build_content_rows(content, cols, colors, offset..end);
             let header = table::header_row(
@@ -267,7 +267,7 @@ pub(super) fn render_content(
             }
             super::ContentLayout {
                 columns: 1,
-                scroll: 0,
+                scroll: offset,
                 visible: offset..end,
                 hovered,
             }
@@ -297,6 +297,53 @@ mod tests {
             duration: 180_000,
             copyright: SongCopyright::Free,
         })
+    }
+
+    #[test]
+    fn table_keeps_context_when_selection_changes_direction() {
+        let theme = Theme::default();
+        let border = BorderConfig::default();
+        let bs = BlockStyle {
+            colors: &theme,
+            border: &border,
+            tick: 0,
+        };
+        let content = ContentState::Songs((1..=30).map(song).collect());
+        let columns = ColumnsConfig::default();
+        let content_config = ContentConfig::default();
+        let covers = ContentCovers::default();
+        let mut table_state = TableState::default();
+        let mut term = Terminal::new(TestBackend::new(60, 11)).unwrap();
+        let mut scroll = 0;
+
+        for (selected, expected) in [(6, 0..10), (7, 1..11), (6, 1..11), (3, 0..10)] {
+            let mut layout = None;
+            term.draw(|frame| {
+                layout = Some(render_content(
+                    frame,
+                    &content,
+                    &columns,
+                    None,
+                    &bs,
+                    &mut table_state,
+                    selected,
+                    TableMode::Row,
+                    &content_config,
+                    scroll,
+                    &covers,
+                    ratatui_image::FontSize {
+                        width: 8,
+                        height: 16,
+                    },
+                    super::cards::LiveInputs::default(),
+                    Rect::new(0, 0, 60, 11),
+                ));
+            })
+            .unwrap();
+            let layout = layout.unwrap();
+            assert_eq!(layout.visible, expected);
+            scroll = layout.scroll;
+        }
     }
 
     #[test]

@@ -142,6 +142,7 @@ pub(crate) fn draw(f: &mut Frame, app: &mut App) -> RenderOutcome {
                         &bs,
                         &app.config.titles.playlist,
                         app.state.navigation.queue_tab_scroll_x,
+                        app.state.navigation.queue_offset,
                         lay.content,
                     );
                     outcome.queue_tab_scroll_x = Some(queue.tab_scroll);
